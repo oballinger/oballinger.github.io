@@ -15,7 +15,8 @@ export function mount(el, url, opts) {
 		el.classList.add('is-error');
 		return (el._stl = {});
 	}
-	renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+	// Phones get a lower cap: the model fills a full screen of pixels there.
+	renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth <= 800 ? 1.5 : 2));
 	renderer.outputColorSpace = THREE.SRGBColorSpace;
 	el.appendChild(renderer.domElement);
 

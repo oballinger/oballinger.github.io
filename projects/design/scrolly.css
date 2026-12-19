@@ -106,7 +106,7 @@ a {
 		margin: 0;
 	}
 
-/* Scrolly: media pinned left, text steps on the right */
+/* Scrolly: media pinned full screen, text cards float over it */
 
 .scrolly {
 	display: grid;
@@ -194,7 +194,7 @@ a {
 
 			.layer .model.is-loaded::after {
 				content: "Drag to rotate";
-				top: 1.25rem;
+				top: 4rem;
 				transform: translateX(-50%);
 			}
 
@@ -230,12 +230,9 @@ a {
 	padding: 0 clamp(1.5rem, 4vw, 4rem);
 }
 
-/* Full-screen panels: the media widens over the text column and is scaled
-   to fit the whole window (never cropped; the blurred fill covers the rest);
-   text cards float over it on a dark backing. */
+/* The frame sits under the text cards. */
 
 .frame {
-	transition: width 0.6s ease;
 	width: 100%;
 	z-index: 1;
 }
@@ -244,6 +241,17 @@ a {
 	position: relative;
 	z-index: 2;
 }
+
+	/* The steps lie over the media, so only the cards take touches and clicks;
+	   everywhere else they reach the media (and the 3D models) underneath. */
+	.steps,
+	.step {
+		pointer-events: none;
+	}
+
+		.step .card {
+			pointer-events: auto;
+		}
 
 	.step .card {
 		transition: background-color 0.4s ease, padding 0.4s ease;
@@ -254,37 +262,51 @@ a {
 			display: none;
 		}
 
-.topbar {
-	transition: opacity 0.4s ease, visibility 0.4s;
-}
-
-	.is-full-panel .topbar {
-		opacity: 0;
-		pointer-events: none;
-		visibility: hidden;
-	}
+/* Wide screens: every panel is full screen. The media fills the window
+   (scaled to fit, never cropped; the blurred fill covers the rest) and the
+   text card floats over it on the right. */
 
 @media (min-width: 801px) {
 
-	/* The media column is 3/5 of the scrolly, so 5/3 of it spans the full width. */
-	.scrolly.is-full .frame {
-		width: calc(100% * 5 / 3);
+	.scrolly {
+		display: block;
 	}
 
-	.scrolly.is-full .step .card {
-		-webkit-backdrop-filter: blur(6px);
-		backdrop-filter: blur(6px);
-		background: rgba(29, 31, 34, 0.82);
-		border-radius: 4px;
-		padding: 1.5rem 1.75rem;
+	/* The frame is pinned behind the steps; the negative margin lets the
+	   first step start on top of it instead of below it. */
+	.frame {
+		height: 100vh;
+		height: 100svh;
+		margin-bottom: -100vh;
+		margin-bottom: -100svh;
+		top: 0;
 	}
 
-
-	/* Over a full-screen image only the current card shows, so neighbours
-	   scrolling past don't cover the picture. */
-	.scrolly.is-full .step:not(.is-active) {
-		opacity: 0;
+	.steps {
+		margin-left: auto;
+		max-width: 40rem;
+		width: 40%;
 	}
+
+		.step .card {
+			-webkit-backdrop-filter: blur(6px);
+			backdrop-filter: blur(6px);
+			background: rgba(29, 31, 34, 0.82);
+			border-radius: 4px;
+			padding: 1.5rem 1.75rem;
+		}
+
+		/* Captions sit bottom left, clear of the cards on the right. */
+		.layer figcaption {
+			padding: 2rem calc(40% + 2rem) 0.9rem 1.5rem;
+			text-align: left;
+		}
+
+		/* Only the current card shows, so neighbours scrolling past don't
+		   cover the picture. */
+		.scrolly .step:not(.is-active) {
+			opacity: 0;
+		}
 
 }
 
@@ -357,91 +379,162 @@ a {
 			border-color: var(--heading);
 		}
 
-/* Wide screens: while the media is pinned, the top bar sits over the text
-   column only, so the media runs the full height of the window. Above and
-   below the scrolly section the bar spans the page. */
+/* The top bar floats over the media instead of taking space. */
 
-@media (min-width: 801px) {
-
-	.topbar {
-		left: 0;
-		position: fixed;
-		right: 0;
-	}
-
-		.is-pinned .topbar {
-			left: 60%;
-		}
-
-	body {
-		padding-top: 3.25rem;
-	}
-
-	.frame {
-		height: 100vh;
-		height: 100svh;
-		top: 0;
-	}
-
+.topbar {
+	background: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0));
+	border-bottom: 0;
+	left: 0;
+	position: fixed;
+	right: 0;
 }
 
-/* Narrow screens: media pinned to the top half, text scrolls up underneath it */
+/* Narrow screens: one full-screen panel per step. The page snaps from panel
+   to panel; the media fills the screen and the text sits in a card at the
+   bottom. Portrait photos and videos fill the screen edge to edge; landscape
+   media and 3D models are shown whole over the blurred fill. */
 
 @media (max-width: 800px) {
 
-	body {
-		font-size: 16px;
+	html {
+		scroll-snap-type: y mandatory;
 	}
 
+	body {
+		font-size: 15px;
+		line-height: 1.6;
+	}
+
+	/* The panel counter takes the crumb's place on the right. */
+		.topbar .crumb {
+			display: none;
+		}
+
 	.intro {
-		padding: 3rem 1.25rem 2rem;
+		align-content: center;
+		display: grid;
+		min-height: 100vh;
+		min-height: 100svh;
+		padding: 4rem 1.25rem 2rem;
+		scroll-snap-align: start;
 	}
 
 	.scrolly {
 		display: block;
 	}
 
+	/* The frame is pinned behind the steps; the negative margin lets the
+	   first step start on top of it instead of below it. */
 	.frame {
-		border-bottom: solid 1px var(--rule);
-		height: 52vh;
-		height: 52svh;
-		z-index: 10;
+		height: 100vh;
+		height: 100svh;
+		margin-bottom: -100vh;
+		margin-bottom: -100svh;
+		top: 0;
+		width: 100%;
+		z-index: 1;
 	}
 
-	.layer figcaption {
-		display: none;
+		.layer.is-portrait img,
+		.layer.is-portrait video {
+			object-fit: cover;
+		}
+
+		/* Landscape media sits a little high, clear of the text card. */
+		.layer:not(.is-portrait) img,
+		.layer:not(.is-portrait) video {
+			object-position: 50% 38%;
+		}
+
+		.layer .model {
+			height: 75%;
+			margin-top: 3.25rem;
+		}
+
+			.layer .model.is-loaded::after {
+				content: "Swipe sideways to rotate";
+				top: 0;
+			}
+
+		/* Descriptive captions move to the top; bare "Fig. N" labels stay hidden. */
+		.layer figcaption {
+			display: none;
+		}
+
+			.layer figcaption.has-text {
+				background: none;
+				bottom: auto;
+				display: block;
+				font-size: 0.7rem;
+				padding: 0 1.25rem;
+				top: calc(3.25rem + 1.4rem);
+			}
+
+			.layer .model ~ figcaption.has-text {
+				top: 3.25rem;
+			}
+
+	.counter {
+		bottom: auto;
+		right: 1.25rem;
+		top: 1.05rem;
+		z-index: 21;
 	}
 
 	.steps {
-		padding: 0 1.25rem;
+		padding: 0;
 	}
 
 		.step,
-		.step:first-child {
-			align-items: flex-start;
-			min-height: 60vh;
-			min-height: 60svh;
-			padding-top: 2rem;
+		.step:first-child,
+		.step:last-child {
+			align-items: flex-end;
+			height: 100vh;
+			height: 100svh;
+			min-height: 0;
+			opacity: 1;
+			padding: 0 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
+			scroll-snap-align: start;
+			scroll-snap-stop: always;
 		}
 
-			.step:last-child {
-				min-height: 50vh;
-				min-height: 50svh;
-			}
-
 			.step .card {
+				-webkit-backdrop-filter: blur(8px);
+				backdrop-filter: blur(8px);
+				background: rgba(29, 31, 34, 0.84);
+				border-radius: 6px;
+				max-height: 55vh;
+				max-height: 55svh;
 				max-width: none;
+				opacity: 0;
+				overflow-y: auto;
+				overscroll-behavior: contain;
+				padding: 1rem 1.15rem;
+				transform: translateY(0.75rem);
+				transition: opacity 0.35s ease, transform 0.35s ease;
+				width: 100%;
 			}
 
-}
+			.step.is-active .card {
+				opacity: 1;
+				transform: none;
+			}
 
-/* Very short landscape phones: shrink the pinned frame */
+			.step h2 {
+				font-size: 1rem;
+			}
 
-@media (max-width: 800px) and (max-height: 500px) {
+	.outro {
+		scroll-snap-align: end;
+	}
 
-	.frame {
-		height: 40vh;
-		height: 40svh;
+	.drawings,
+	.drawing {
+		scroll-snap-align: start;
+	}
+
+	.no-js .step .card {
+		opacity: 1;
 	}
 
 }
